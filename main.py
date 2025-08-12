@@ -17,7 +17,6 @@ def log_action(user_id, action, items):
         "date": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     })
 
-
 def borrow_items(user_id, new_items):
     ref = db.reference(f"users/{user_id}")
     user_data = ref.get()
@@ -25,18 +24,15 @@ def borrow_items(user_id, new_items):
     if not user_data:
         user_data = {
             "user_id": user_id,
-            "items": {},
-            "date": datetime.now().strftime("%Y-%m-%d")
+            "items": {}
         }
 
     # add new items to the fetched user_data
     for item, qty in new_items.items():
-        print(user_data["items"].get(item,0))
         user_data["items"][item] = user_data["items"].get(item, 0) + qty
 
-    user_data["date"] = datetime.now().strftime("%Y-%m-%d")
-
     ref.set(user_data) # send data to firebase
+    log_action(user_id, "borrow", new_items)
     print(f"Items borrowed for {user_id}: {new_items}")
 
 
@@ -57,11 +53,11 @@ def return_items(user_id, returned_items):
 
     # If no items left, remove user entry
     if not user_data["items"]:
-        ref.delete()
-        print(f"All items returned by {user_id}. User entry removed.")
-    else:
-        ref.set(user_data)
-        print(f"Items returned for {user_id}: {returned_items}")
+        user_data["items"] = {}
+    
+    ref.set(user_data)
+    log_action(user_id, "return", returned_items)
+    print(f"Items returned for {user_id}: {returned_items}")
 
 
 # Example usage
