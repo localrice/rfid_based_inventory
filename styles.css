@@ -1,0 +1,126 @@
+body {
+  font-family: Arial, sans-serif;
+  margin: 20px;
+  background: #f4f4f4;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  background: white;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+th,
+td {
+  padding: 10px;
+  border: 1px solid #ccc;
+}
+th {
+  background: #007BFF;
+  color: white;
+}
+.items-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.item-badge {
+  background: #e9ecef;
+  border-radius: 16px;
+  padding: 6px 12px;
+  font-size: 0.95em;
+  color: #333;
+  border: 1px solid #b0b0b0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+.item-badge .qty {
+  background: #007BFF;
+  color: #fff;
+  border-radius: 10px;
+  padding: 2px 8px;
+  font-size: 0.85em;
+  margin-left: 4px;
+}
+button {
+  padding: 6px 12px;
+  background: #007BFF;
+  color: white;
+  border: none;
+  cursor: pointer;
+  border-radius: 4px;
+}
+button:hover {
+  background: #0056b3;
+}
+#logModal {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.3);
+  align-items: center;
+  justify-content: center;
+}
+#logContent {
+  background: #fff;
+  padding: 24px 20px 16px 20px;
+  border-radius: 8px;
+  min-width: 320px;
+  max-width: 90vw;
+  max-height: 80vh;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  display: flex;
+  flex-direction: column;
+}
+#logList {
+  margin: 16px 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  max-height: 40vh;
+  border: 1px solid #eee;
+  border-radius: 4px;
+  background: #fafbfc;
+}
+#logList li {
+  padding: 10px 12px;
+  border-bottom: 1px solid #e0e0e0;
+  font-size: 1em;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+#logList li:last-child {
+  border-bottom: none;
+}
+.log-date {
+  color: #007BFF;
+  font-weight: bold;
+  font-size: 0.98em;
+}
+.log-action {
+  color: #333;
+  font-size: 0.97em;
+}
+.log-items {
+  color: #555;
+  font-size: 0.93em;
+  margin-left: 8px;
+}
+#logSearch {
+  margin-top: 8px;
+  margin-bottom: 8px;
+  padding: 6px 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  width: 100%;
+  font-size: 1em;
+}

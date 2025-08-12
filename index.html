@@ -5,6 +5,9 @@
   <meta charset="UTF-8">
   <title>Borrowed Items Tracker</title>
   <link rel="stylesheet" href="styles.css">
+  <style>
+
+    </style>
 </head>
 <body>
   <h1>Borrowed Items</h1>
@@ -23,6 +26,7 @@
   <div id="logModal">
     <div id="logContent">
       <h2>User Logs</h2>
+      <input type="text" id="logSearch" placeholder="Search by date (YYYY-MM-DD)" oninput="filterLogs()" />
       <ul id="logList"></ul>
       <button onclick="closeModal()">Close</button>
     </div>
@@ -95,30 +99,65 @@
       });
     });
 
+    let currentLogs = []; // Store logs for filtering
+
+    function formatDateTime(dateStr) {
+      if (!dateStr) return "";
+      const d = new Date(dateStr);
+      if (isNaN(d)) return dateStr;
+      // Format: YYYY-MM-DD hh:mm:ss AM/PM
+      const pad = n => n.toString().padStart(2, '0');
+      let hours = d.getHours();
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      hours = hours % 12;
+      hours = hours ? hours : 12; // 0 should be 12
+      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(hours)}:${pad(d.getMinutes())}:${pad(d.getSeconds())} ${ampm}`;
+    }
+
+    function renderLogs(logs, filter = "") {
+      const logList = document.getElementById("logList");
+      logList.innerHTML = "";
+      let filtered = logs;
+      if (filter) {
+        filtered = logs.filter(log => (log.date || "").startsWith(filter));
+      }
+      if (!filtered.length) {
+        logList.innerHTML = "<li>No logs found</li>";
+        return;
+      }
+      filtered.forEach(log => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <span class="log-date">${formatDateTime(log.date)}</span>
+          <span class="log-action">${log.action || ""}</span>
+          <span class="log-items">${log.items ? Object.entries(log.items).map(([k,v]) => `${k}: ${v}`).join(", ") : ""}</span>
+        `;
+        logList.appendChild(li);
+      });
+    }
+
     function viewLogs(userId) {
       const logsRef = ref(db, "logs");
       onValue(logsRef, (snapshot) => {
         const logs = snapshot.val();
-        const logList = document.getElementById("logList");
-        logList.innerHTML = "";
-
         if (!logs) {
-          logList.innerHTML = "<li>No logs found</li>";
-          return;
+          currentLogs = [];
+          renderLogs([]);
+        } else {
+          currentLogs = Object.values(logs)
+            .filter(log => log.user_id === userId)
+            .sort((a, b) => new Date(b.date) - new Date(a.date));
+          renderLogs(currentLogs);
         }
-
-        Object.values(logs)
-          .filter(log => log.user_id === userId)
-          .sort((a, b) => new Date(b.date) - new Date(a.date))
-          .forEach(log => {
-            const li = document.createElement("li");
-            li.textContent = `${log.date} - ${log.action}: ${JSON.stringify(log.items)}`;
-            logList.appendChild(li);
-          });
-
+        document.getElementById("logSearch").value = "";
         document.getElementById("logModal").style.display = "flex";
       }, { onlyOnce: true });
     }
+
+    window.filterLogs = function() {
+      const filter = document.getElementById("logSearch").value.trim();
+      renderLogs(currentLogs, filter);
+    };
 
     window.closeModal = function() {
       document.getElementById("logModal").style.display = "none";
