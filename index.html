@@ -1,57 +1,10 @@
 <!DOCTYPE html>
 <html>
 <head>
+    <viewport content="width=device-width, initial-scale=1.0">
   <meta charset="UTF-8">
   <title>Borrowed Items Tracker</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      margin: 20px;
-      background: #f4f4f4;
-    }
-    table {
-      border-collapse: collapse;
-      width: 100%;
-      background: white;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    }
-    th, td {
-      padding: 10px;
-      border: 1px solid #ccc;
-    }
-    th {
-      background: #007BFF;
-      color: white;
-    }
-    .items-list {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .item-badge {
-      background: #e9ecef;
-      border-radius: 16px;
-      padding: 6px 12px;
-      font-size: 0.95em;
-      color: #333;
-      border: 1px solid #b0b0b0;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-    }
-    .item-badge .qty {
-      background: #007BFF;
-      color: #fff;
-      border-radius: 10px;
-      padding: 2px 8px;
-      font-size: 0.85em;
-      margin-left: 4px;
-    }
-  </style>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <h1>Borrowed Items</h1>
@@ -60,36 +13,35 @@
       <tr>
         <th>User ID</th>
         <th>Items</th>
-        <th>Date</th>
+        <th>Actions</th>
       </tr>
     </thead>
     <tbody></tbody>
   </table>
 
+  <!-- Logs modal -->
+  <div id="logModal">
+    <div id="logContent">
+      <h2>User Logs</h2>
+      <ul id="logList"></ul>
+      <button onclick="closeModal()">Close</button>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
     import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
-        const firebaseConfig = {
-
-            apiKey: "AIzaSyCLsf8vWfapiEKE-q4tXgHo_JBDrJL7SFU",
-
-            authDomain: "robotics-club-df728.firebaseapp.com",
-
-            databaseURL: "https://robotics-club-df728-default-rtdb.firebaseio.com",
-
-            projectId: "robotics-club-df728",
-
-            storageBucket: "robotics-club-df728.firebasestorage.app",
-
-            messagingSenderId: "370805314700",
-
-            appId: "1:370805314700:web:5f89b55a041d5b2144d7a9",
-
-            measurementId: "G-TQ1QYD8VT7"
-
-        };
-
+    const firebaseConfig = {
+      apiKey: "AIzaSyCLsf8vWfapiEKE-q4tXgHo_JBDrJL7SFU",
+      authDomain: "robotics-club-df728.firebaseapp.com",
+      databaseURL: "https://robotics-club-df728-default-rtdb.firebaseio.com",
+      projectId: "robotics-club-df728",
+      storageBucket: "robotics-club-df728.firebasestorage.app",
+      messagingSenderId: "370805314700",
+      appId: "1:370805314700:web:5f89b55a041d5b2144d7a9",
+      measurementId: "G-TQ1QYD8VT7"
+    };
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
@@ -131,14 +83,46 @@
         }
         row.appendChild(itemsCell);
 
-        // Date
-        const dateCell = document.createElement("td");
-        dateCell.textContent = user.date || "";
-        row.appendChild(dateCell);
+        // Actions
+        const actionCell = document.createElement("td");
+        const logButton = document.createElement("button");
+        logButton.textContent = "View Logs";
+        logButton.onclick = () => viewLogs(user.user_id);
+        actionCell.appendChild(logButton);
+        row.appendChild(actionCell);
 
         tbody.appendChild(row);
       });
     });
+
+    function viewLogs(userId) {
+      const logsRef = ref(db, "logs");
+      onValue(logsRef, (snapshot) => {
+        const logs = snapshot.val();
+        const logList = document.getElementById("logList");
+        logList.innerHTML = "";
+
+        if (!logs) {
+          logList.innerHTML = "<li>No logs found</li>";
+          return;
+        }
+
+        Object.values(logs)
+          .filter(log => log.user_id === userId)
+          .sort((a, b) => new Date(b.date) - new Date(a.date))
+          .forEach(log => {
+            const li = document.createElement("li");
+            li.textContent = `${log.date} - ${log.action}: ${JSON.stringify(log.items)}`;
+            logList.appendChild(li);
+          });
+
+        document.getElementById("logModal").style.display = "flex";
+      }, { onlyOnce: true });
+    }
+
+    window.closeModal = function() {
+      document.getElementById("logModal").style.display = "none";
+    };
   </script>
 </body>
 </html>
