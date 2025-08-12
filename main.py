@@ -8,6 +8,16 @@ firebase_admin.initialize_app(cred, {
     "databaseURL": "https://robotics-club-df728-default-rtdb.firebaseio.com/"
 })
 
+def log_action(user_id, action, items):
+    logs_ref = db.reference("logs")
+    logs_ref.push({
+        "user_id": user_id,
+        "action": action,  # "borrow" or "return"
+        "items": items,
+        "date": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    })
+
+
 def borrow_items(user_id, new_items):
     ref = db.reference(f"users/{user_id}")
     user_data = ref.get()
